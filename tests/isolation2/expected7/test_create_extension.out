@@ -1,5 +1,5 @@
 CREATE EXTENSION diskquota;
-CREATE EXTENSION
+CREATE
 
 SELECT diskquota.init_table_size_table();
  init_table_size_table 

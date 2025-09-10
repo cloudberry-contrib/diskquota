@@ -16,10 +16,10 @@ SELECT diskquota.wait_for_worker_new_epoch();
 --
 
 CREATE TABLE t_dropped(i int) DISTRIBUTED BY (i);
-CREATE TABLE
+CREATE
 -- Insert a small amount of data to 't_dropped'.
 INSERT INTO t_dropped SELECT generate_series(1, 100);
-INSERT 0 100
+INSERT 100
 -- Shows that the size of relfilenode is not zero.
 SELECT diskquota.relation_size('t_dropped');
  relation_size 
@@ -50,7 +50,7 @@ SELECT gp_wait_until_triggered_fault('diskquota_before_stat_relfilenode', 1, dbi
 (3 rows)
 -- Drop the table.
 DROP TABLE t_dropped;
-DROP TABLE
+DROP
 -- Remove the injected 'suspension'.
 SELECT gp_inject_fault_infinite('diskquota_before_stat_relfilenode', 'reset', dbid) FROM gp_segment_configuration WHERE role='p' AND content>=0;
  gp_inject_fault_infinite 
@@ -71,15 +71,15 @@ SELECT gp_inject_fault_infinite('diskquota_before_stat_relfilenode', 'reset', db
 --    pg_relation_size().
 
 CREATE TABLE t_ao(i int) WITH (appendonly=true) DISTRIBUTED BY (i);
-CREATE TABLE
+CREATE
 1: BEGIN;
 BEGIN
 1: INSERT INTO t_ao SELECT generate_series(1, 10000);
-INSERT 0 10000
+INSERT 10000
 2: BEGIN;
 BEGIN
 2: INSERT INTO t_ao SELECT generate_series(1, 10000);
-INSERT 0 10000
+INSERT 10000
 1: COMMIT;
 COMMIT
 2: COMMIT;
@@ -95,7 +95,7 @@ SELECT pg_relation_size('t_ao');
  200400           
 (1 row)
 DROP TABLE t_ao;
-DROP TABLE
+DROP
 
 SELECT diskquota.resume();
  resume 

@@ -2,15 +2,24 @@
 
 !\retcode gpconfig -c diskquota.naptime -v 5 --skipvalidation;
 -- start_ignore
+20250909:23:43:03:320158 gpconfig:cdw:gpadmin-[INFO]:-completed successfully with parameters '-c diskquota.naptime -v 5 --skipvalidation'
+
 -- end_ignore
 (exited with code 0)
 !\retcode gpstop -u;
 -- start_ignore
+20250909:23:43:03:320288 gpstop:cdw:gpadmin-[INFO]:-Starting gpstop with args: -u
+20250909:23:43:03:320288 gpstop:cdw:gpadmin-[INFO]:-Gathering information and validating the environment...
+20250909:23:43:03:320288 gpstop:cdw:gpadmin-[INFO]:-Obtaining Cloudberry Coordinator catalog information
+20250909:23:43:03:320288 gpstop:cdw:gpadmin-[INFO]:-Obtaining Segment details from coordinator...
+20250909:23:43:03:320288 gpstop:cdw:gpadmin-[INFO]:-Cloudberry Version: 'postgres (Apache Cloudberry) 2.0.0-incubating build dev'
+20250909:23:43:03:320288 gpstop:cdw:gpadmin-[INFO]:-Signalling all postmaster processes to reload
+
 -- end_ignore
 (exited with code 0)
 
 1: CREATE SCHEMA temporary_schema;
-CREATE SCHEMA
+CREATE
 1: SET search_path TO temporary_schema;
 SET
 1: SELECT diskquota.set_schema_quota('temporary_schema', '1 MB');
@@ -24,9 +33,9 @@ SET
  t                         
 (1 row)
 1: CREATE TEMPORARY TABLE temporary_table(id int) DISTRIBUTED BY (id);
-CREATE TABLE
+CREATE
 1: INSERT INTO temporary_table SELECT generate_series(1, 10000);
-INSERT 0 10000
+INSERT 10000
 -- Wait for the diskquota bgworker refreshing the size of 'temporary_table'.
 1: SELECT diskquota.wait_for_worker_new_epoch();
  wait_for_worker_new_epoch 
@@ -38,6 +47,32 @@ INSERT 0 10000
 -- Restart cluster fastly
 !\retcode gpstop -afr;
 -- start_ignore
+20250909:23:43:24:320681 gpstop:cdw:gpadmin-[INFO]:-Starting gpstop with args: -afr
+20250909:23:43:24:320681 gpstop:cdw:gpadmin-[INFO]:-Gathering information and validating the environment...
+20250909:23:43:24:320681 gpstop:cdw:gpadmin-[INFO]:-Obtaining Cloudberry Coordinator catalog information
+20250909:23:43:24:320681 gpstop:cdw:gpadmin-[INFO]:-Obtaining Segment details from coordinator...
+20250909:23:43:24:320681 gpstop:cdw:gpadmin-[INFO]:-Cloudberry Version: 'postgres (Apache Cloudberry) 2.0.0-incubating build dev'
+20250909:23:43:24:320681 gpstop:cdw:gpadmin-[INFO]:-Commencing Coordinator instance shutdown with mode='fast'
+20250909:23:43:24:320681 gpstop:cdw:gpadmin-[INFO]:-Coordinator segment instance directory=/home/gpadmin/cloudberry/gpAux/gpdemo/datadirs/qddir/demoDataDir-1
+20250909:23:43:24:320681 gpstop:cdw:gpadmin-[INFO]:-Attempting forceful termination of any leftover coordinator process
+20250909:23:43:24:320681 gpstop:cdw:gpadmin-[INFO]:-Terminating processes for segment /home/gpadmin/cloudberry/gpAux/gpdemo/datadirs/qddir/demoDataDir-1
+20250909:23:43:24:320681 gpstop:cdw:gpadmin-[INFO]:-Stopping coordinator standby host cdw mode=fast
+20250909:23:43:25:320681 gpstop:cdw:gpadmin-[INFO]:-Successfully shutdown standby process on cdw
+20250909:23:43:25:320681 gpstop:cdw:gpadmin-[INFO]:-Targeting dbid [2, 5, 3, 6, 4, 7] for shutdown
+20250909:23:43:25:320681 gpstop:cdw:gpadmin-[INFO]:-Commencing parallel primary segment instance shutdown, please wait...
+20250909:23:43:25:320681 gpstop:cdw:gpadmin-[INFO]:-0.00% of jobs completed
+20250909:23:43:27:320681 gpstop:cdw:gpadmin-[INFO]:-100.00% of jobs completed
+20250909:23:43:27:320681 gpstop:cdw:gpadmin-[INFO]:-Commencing parallel mirror segment instance shutdown, please wait...
+20250909:23:43:27:320681 gpstop:cdw:gpadmin-[INFO]:-0.00% of jobs completed
+20250909:23:43:28:320681 gpstop:cdw:gpadmin-[INFO]:-100.00% of jobs completed
+20250909:23:43:28:320681 gpstop:cdw:gpadmin-[INFO]:-----------------------------------------------------
+20250909:23:43:28:320681 gpstop:cdw:gpadmin-[INFO]:-   Segments stopped successfully      = 6
+20250909:23:43:28:320681 gpstop:cdw:gpadmin-[INFO]:-   Segments with errors during stop   = 0
+20250909:23:43:28:320681 gpstop:cdw:gpadmin-[INFO]:-----------------------------------------------------
+20250909:23:43:28:320681 gpstop:cdw:gpadmin-[INFO]:-Successfully shutdown 6 of 6 segment instances 
+20250909:23:43:28:320681 gpstop:cdw:gpadmin-[INFO]:-Database successfully shutdown with no errors reported
+20250909:23:43:28:320681 gpstop:cdw:gpadmin-[INFO]:-Restarting System...
+
 -- end_ignore
 (exited with code 0)
 
@@ -57,14 +92,23 @@ INSERT 0 10000
 ---------
 (0 rows)
 1: DROP SCHEMA temporary_schema CASCADE;
-DROP SCHEMA
+DROP
 1q: ... <quitting>
 
 !\retcode gpconfig -c diskquota.naptime -v 0 --skipvalidation;
 -- start_ignore
+20250909:23:43:40:323022 gpconfig:cdw:gpadmin-[INFO]:-completed successfully with parameters '-c diskquota.naptime -v 0 --skipvalidation'
+
 -- end_ignore
 (exited with code 0)
 !\retcode gpstop -u;
 -- start_ignore
+20250909:23:43:40:323094 gpstop:cdw:gpadmin-[INFO]:-Starting gpstop with args: -u
+20250909:23:43:40:323094 gpstop:cdw:gpadmin-[INFO]:-Gathering information and validating the environment...
+20250909:23:43:40:323094 gpstop:cdw:gpadmin-[INFO]:-Obtaining Cloudberry Coordinator catalog information
+20250909:23:43:40:323094 gpstop:cdw:gpadmin-[INFO]:-Obtaining Segment details from coordinator...
+20250909:23:43:40:323094 gpstop:cdw:gpadmin-[INFO]:-Cloudberry Version: 'postgres (Apache Cloudberry) 2.0.0-incubating build dev'
+20250909:23:43:40:323094 gpstop:cdw:gpadmin-[INFO]:-Signalling all postmaster processes to reload
+
 -- end_ignore
 (exited with code 0)

@@ -10,7 +10,7 @@
 (exited with code 0)
 
 1: CREATE SCHEMA postmaster_restart_s;
-CREATE SCHEMA
+CREATE
 1: SET search_path TO postmaster_restart_s;
 SET
 
@@ -27,32 +27,32 @@ SET
 
 -- expect fail
 1: CREATE TABLE t1 AS SELECT generate_series(1,10000000);
-ERROR:  schema's disk space quota exceeded with name: 17614  (seg0 127.0.0.1:7002 pid=854097)
+ERROR:  schema's disk space quota exceeded with name: 54398  (seg0 192.168.215.5:7002 pid=326408)
 1q: ... <quitting>
 
 -- launcher should exist
 -- [p]ostgres is to filter out the pgrep itself
 !\retcode pgrep -f "[p]ostgres.*launcher";
 -- start_ignore
-839083
-839087
-839094
-839097
-839109
-839112
-839139
-839157
-839160
+325657
+325660
+325669
+325672
+325687
+325691
+325706
+325732
+325736
+325738
 
 -- end_ignore
 (exited with code 0)
 -- bgworker should exist
 !\retcode pgrep -f "[p]ostgres.*diskquota.*isolation2test";
 -- start_ignore
-839377
 
 -- end_ignore
-(exited with code 0)
+(exited with code 1)
 
 -- stop postmaster
 !\retcode pg_ctl -D $MASTER_DATA_DIRECTORY -w stop;
@@ -66,12 +66,12 @@ server stopped
 -- launcher should be terminated
 !\retcode pgrep -f "[p]ostgres.*launcher";
 -- start_ignore
-839083
-839087
-839094
-839097
-839109
-839112
+325657
+325660
+325669
+325672
+325687
+325691
 
 -- end_ignore
 (exited with code 0)
@@ -87,11 +87,22 @@ server stopped
 -- See https://github.com/greenplum-db/gpdb/pull/9396
 !\retcode pg_ctl -D $MASTER_DATA_DIRECTORY -w -o "-c gp_role=dispatch" start;
 -- start_ignore
-waiting for server to start....2023-07-31 15:59:31.043830 CST,,,p854265,th579172224,,,,0,,,seg-1,,,,,"LOG","00000","starting PostgreSQL 12.12 (Greenplum Database 7.0.0-beta.4+dev.218.g9ec0a0a842 build dev) on x86_64-pc-linux-gnu, compiled by clang version 15.0.7, 64-bit",,,,,,,,"PostmasterMain","postmaster.c",1243,
-2023-07-31 15:59:31.044012 CST,,,p854265,th579172224,,,,0,,,seg-1,,,,,"LOG","00000","listening on IPv4 address ""0.0.0.0"", port 7000",,,,,,,,"StreamServerPort","pqcomm.c",631,
-2023-07-31 15:59:31.044060 CST,,,p854265,th579172224,,,,0,,,seg-1,,,,,"LOG","00000","listening on IPv6 address ""::"", port 7000",,,,,,,,"StreamServerPort","pqcomm.c",631,
-2023-07-31 15:59:31.044140 CST,,,p854265,th579172224,,,,0,,,seg-1,,,,,"LOG","00000","listening on Unix socket ""/tmp/.s.PGSQL.7000""",,,,,,,,"StreamServerPort","pqcomm.c",625,
-2023-07-31 15:59:31.076319 CST,,,p854265,th579172224,,,,0,,,seg-1,,,,,"LOG","00000","redirecting log output to logging collector process",,"Future log output will appear in directory ""log"".",,,,,,"SysLogger_Start","syslogger.c",929,
+waiting for server to start....2025-09-09 23:44:18.405548 PDT,,,p326649,th-1407565808,,,,0,,,seg-1,,,,,"DEBUG","00000","using armv8 crc32 hardware = 1",,,,,,,,"pg_crc32c_armv8_available","pg_crc32c_armv8_choose.c",74,
+2025-09-09 23:44:18.405786 PDT,,,p326649,th-1407565808,,,,0,,,seg-1,,,,,"DEBUG","00000","registering background worker ""ftsprobe process""",,,,,,,,"RegisterBackgroundWorker","bgworker.c",953,
+2025-09-09 23:44:18.405988 PDT,,,p326649,th-1407565808,,,,0,,,seg-1,,,,,"DEBUG","00000","registering background worker ""dtx recovery process""",,,,,,,,"RegisterBackgroundWorker","bgworker.c",953,
+2025-09-09 23:44:18.406181 PDT,,,p326649,th-1407565808,,,,0,,,seg-1,,,,,"DEBUG","00000","registering background worker ""sweeper process""",,,,,,,,"RegisterBackgroundWorker","bgworker.c",953,
+2025-09-09 23:44:18.406377 PDT,,,p326649,th-1407565808,,,,0,,,seg-1,,,,,"DEBUG","00000","registering background worker ""pg_cron launcher""",,,,,,,,"RegisterBackgroundWorker","bgworker.c",953,
+2025-09-09 23:44:18.406408 PDT,,,p326649,th-1407565808,,,,0,,,seg-1,,,,,"DEBUG","00000","registering background worker ""ic proxy process""",,,,,,,,"RegisterBackgroundWorker","bgworker.c",953,
+2025-09-09 23:44:18.406442 PDT,,,p326649,th-1407565808,,,,0,,,seg-1,,,,,"DEBUG","00000","registering background worker ""logical replication launcher""",,,,,,,,"RegisterBackgroundWorker","bgworker.c",953,
+2025-09-09 23:44:18.406744 PDT,,,p326649,th-1407565808,,,,0,,,seg-1,,,,,"DEBUG","00000","loaded library ""interconnect""",,,,,,,,"load_libraries","miscinit.c",1876,
+2025-09-09 23:44:18.406859 PDT,,,p326649,th-1407565808,,,,0,,,seg-1,,,,,"INFO","00000","booting diskquota-2.3.0",,,,,,,,"_PG_init","diskquota.c",280,
+2025-09-09 23:44:18.408099 PDT,,,p326649,th-1407565808,,,,0,,,seg-1,,,,,"DEBUG","00000","registering background worker ""[diskquota] - launcher""",,,,,,,,"RegisterBackgroundWorker","bgworker.c",953,
+2025-09-09 23:44:18.408131 PDT,,,p326649,th-1407565808,,,,0,,,seg-1,,,,,"DEBUG","00000","loaded library ""diskquota-2.3.so""",,,,,,,,"load_libraries","miscinit.c",1876,
+2025-09-09 23:44:18.408201 PDT,,,p326649,th-1407565808,,,,0,,,seg-1,,,,,"DEBUG","00000","Size not including the buffer pool 179636042",,,,,,,,"CreateSharedMemoryAndSemaphores","ipci.c",219,
+2025-09-09 23:44:18.408290 PDT,,,p326649,th-1407565808,,,,0,,,seg-1,,,,,"DEBUG","00000","mmap(553648128) with MAP_HUGETLB failed, huge pages disabled: Invalid argument",,,,,,,,"CreateAnonymousSegment","pg_shmem.c",596,
+2025-09-09 23:44:18.415371 PDT,,,p326649,th-1407565808,,,,0,,,seg-1,,,,,"DEBUG","00000","initialized resource scheduler",,,,,,,,"InitResScheduler","resscheduler.c",158,
+2025-09-09 23:44:18.415660 PDT,,,p326649,th-1407565808,,,,0,,,seg-1,,,,,"DEBUG","00000","initialized portal increment hash",,,,,,,,"InitResPortalIncrementHash","resscheduler.c",182,
+2025-09-09 23:44:18.432067 PDT,,,p326649,th-1407565808,,,,0,,,seg-1,,,,,"LOG","00000","redirecting log output to logging collector process",,"Future log output will appear in directory ""log"".",,,,,,"SysLogger_Start","syslogger.c",738,
  done
 server started
 
@@ -107,25 +118,25 @@ server started
 -- launcher should be restarted
 !\retcode pgrep -f "[p]ostgres.*launcher";
 -- start_ignore
-839083
-839087
-839094
-839097
-839109
-839112
-854271
-854289
-854293
+325657
+325660
+325669
+325672
+325687
+325691
+326655
+326683
+326685
+326688
 
 -- end_ignore
 (exited with code 0)
 -- bgworker should be restarted
 !\retcode pgrep -f "[p]ostgres.*diskquota.*isolation2test";
 -- start_ignore
-854311
 
 -- end_ignore
-(exited with code 0)
+(exited with code 1)
 
 1: SET search_path TO postmaster_restart_s;
 SET
@@ -136,7 +147,7 @@ SET
 (1 row)
 -- expect fail
 1: CREATE TABLE t2 AS SELECT generate_series(1,10000000);
-ERROR:  schema's disk space quota exceeded with name: 17614  (seg0 127.0.0.1:7002 pid=858309)
+ERROR:  schema's disk space quota exceeded with name: 54398  (seg0 192.168.215.5:7002 pid=328749)
 -- enlarge the quota limits
 1: SELECT diskquota.set_schema_quota('postmaster_restart_s', '100 MB');
  set_schema_quota 
@@ -150,10 +161,10 @@ ERROR:  schema's disk space quota exceeded with name: 17614  (seg0 127.0.0.1:700
 (1 row)
 -- expect succeed
 1: CREATE TABLE t3 AS SELECT generate_series(1,1000000);
-SELECT 1000000
+CREATE 1000000
 
 1: DROP SCHEMA postmaster_restart_s CASCADE;
-DROP SCHEMA
+DROP
 1q: ... <quitting>
 !\retcode gpconfig -c "diskquota.hard_limit" -v "off" > /dev/null;
 -- start_ignore

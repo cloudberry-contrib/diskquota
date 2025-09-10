@@ -2,9 +2,9 @@
 
 -- Case 1: Pulling active table before swapping relfilenode
 CREATE TABLE dummy_t1(i int) DISTRIBUTED BY (i);
-CREATE TABLE
+CREATE
 INSERT INTO dummy_t1 SELECT generate_series(1, 1000);
-INSERT 0 1000
+INSERT 1000
 -- Wait for the diskquota bgworker refreshing the size of 'dummy_t1'.
 SELECT diskquota.wait_for_worker_new_epoch();
  wait_for_worker_new_epoch 
@@ -60,7 +60,7 @@ SELECT gp_inject_fault_infinite('diskquota_after_smgrcreate', 'reset', dbid) FRO
  Success:                 
 (3 rows)
 1<:  <... completed>
-TRUNCATE TABLE
+TRUNCATE
 
 -- Wait for the diskquota bgworker refreshing the size of 'dummy_t1'.
 SELECT diskquota.wait_for_worker_new_epoch();
@@ -83,4 +83,4 @@ SELECT tableid::regclass, size, segid FROM diskquota.table_size WHERE tableid='d
  dummy_t1 | 0    | 2     
 (4 rows)
 DROP TABLE dummy_t1;
-DROP TABLE
+DROP
