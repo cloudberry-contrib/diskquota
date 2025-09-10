@@ -23,10 +23,8 @@
 #include "access/aomd.h"
 #include "access/xact.h"
 #include "access/heapam.h"
-#if GP_VERSION_NUM >= 70000
 #include "access/genam.h"
 #include "common/hashfn.h"
-#endif /* GP_VERSION_NUM */
 #include "catalog/namespace.h"
 #include "catalog/objectaccess.h"
 #include "catalog/pg_authid.h"
@@ -34,6 +32,7 @@
 #include "catalog/pg_extension.h"
 #include "catalog/pg_namespace.h"
 #include "catalog/indexing.h"
+#include "catalog/gp_indexing.h"
 #include "commands/dbcommands.h"
 #include "commands/extension.h"
 #include "commands/tablespace.h"
@@ -208,11 +207,7 @@ calculate_all_table_size()
 {
 	Relation  classRel;
 	HeapTuple tuple;
-#if GP_VERSION_NUM < 70000
-	HeapScanDesc relScan;
-#else
 	TableScanDesc relScan;
-#endif /* GP_VERSION_NUM */
 	Oid                        relid;
 	Oid                        prelid;
 	Size                       tablesize;
@@ -232,11 +227,7 @@ calculate_all_table_size()
 	local_table_size_map =
 	        diskquota_hash_create("local_table_size_map", 1024, &hashctl, HASH_ELEM | HASH_CONTEXT, DISKQUOTA_TAG_HASH);
 	classRel = heap_open(RelationRelationId, AccessShareLock);
-#if GP_VERSION_NUM < 70000
-	relScan = heap_beginscan_catalog(classRel, 0, NULL);
-#else
 	relScan = table_beginscan_catalog(classRel, 0, NULL);
-#endif /* GP_VERSION_NUM */
 
 	while ((tuple = heap_getnext(relScan, ForwardScanDirection)) != NULL)
 	{
@@ -247,11 +238,7 @@ calculate_all_table_size()
 		    classForm->relkind != RELKIND_TOASTVALUE)
 			continue;
 
-#if GP_VERSION_NUM < 70000
-		relid = HeapTupleGetOid(tuple);
-#else
 		relid = classForm->oid;
-#endif /* GP_VERSION_NUM */
 		/* ignore system table */
 		if (relid < FirstNormalObjectId) continue;
 
@@ -645,7 +632,8 @@ __get_oid_auto_case_convert(Oid (*f)(const char *name, bool missing_ok), const c
 	{
 		// object name wrapped by '"'. eg: "foo"
 		b = palloc(l);
-		StrNCpy(b, name + 1, l - 1); // trim the '"'. unlike strncpy, StrNCpy will ensure b[l-1] = '\0'
+		strncpy(b, name + 1, l - 1);
+		b[l - 2] = '\0'; // ensure null termination
 	}
 	else
 	{
@@ -1650,17 +1638,7 @@ check_role(Oid roleoid, char *rolname, int64 quota_limit_mb)
 HTAB *
 diskquota_hash_create(const char *tabname, long nelem, HASHCTL *info, int flags, DiskquotaHashFunction hashFunction)
 {
-#if GP_VERSION_NUM < 70000
-	if (hashFunction == DISKQUOTA_TAG_HASH)
-		info->hash = tag_hash;
-	else if (hashFunction == DISKQUOTA_OID_HASH)
-		info->hash = oid_hash;
-	else
-		info->hash = string_hash;
-	return hash_create(tabname, nelem, info, flags | HASH_FUNCTION);
-#else
 	return hash_create(tabname, nelem, info, flags | HASH_BLOBS);
-#endif /* GP_VERSION_NUM */
 }
 
 HTAB *
@@ -1671,15 +1649,5 @@ DiskquotaShmemInitHash(const char           *name,       /* table string name fo
                        int                   hash_flags, /* info about infoP */
                        DiskquotaHashFunction hashFunction)
 {
-#if GP_VERSION_NUM < 70000
-	if (hashFunction == DISKQUOTA_TAG_HASH)
-		infoP->hash = tag_hash;
-	else if (hashFunction == DISKQUOTA_OID_HASH)
-		infoP->hash = oid_hash;
-	else
-		infoP->hash = string_hash;
-	return ShmemInitHash(name, init_size, max_size, infoP, hash_flags | HASH_FUNCTION);
-#else
 	return ShmemInitHash(name, init_size, max_size, infoP, hash_flags | HASH_BLOBS);
-#endif /* GP_VERSION_NUM */
 }

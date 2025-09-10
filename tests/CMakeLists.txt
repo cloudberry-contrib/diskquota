@@ -1,17 +1,14 @@
 include(${CMAKE_SOURCE_DIR}/cmake/Regress.cmake)
 
+# This diskquota extension is adapted for Cloudberry (2.x) and Greenplum 7+
+# Use expected7 directory and modern configurations
 list(APPEND isolation2_expected_DIR ${CMAKE_CURRENT_SOURCE_DIR}/isolation2/expected)
 list(APPEND regress_expected_DIR ${CMAKE_CURRENT_SOURCE_DIR}/regress/expected)
-if (${GP_MAJOR_VERSION} EQUAL 7)
-  list(APPEND isolation2_expected_DIR ${CMAKE_CURRENT_SOURCE_DIR}/isolation2/expected7)
-  list(APPEND regress_expected_DIR ${CMAKE_CURRENT_SOURCE_DIR}/regress/expected7)
-  # PLPYTHON_LANG_STR will be replaced by Regress.cmake
-  set(PLPYTHON_LANG_STR "plpython3u")
-  set(POSTMASTER_START_CMD "pg_ctl -D $MASTER_DATA_DIRECTORY -w -o \"-c gp_role=dispatch\" start")
-else()
-  set(PLPYTHON_LANG_STR "plpython2u")
-  set(POSTMASTER_START_CMD "pg_ctl -D $MASTER_DATA_DIRECTORY -w -o \"-E\" start")
-endif()
+list(APPEND isolation2_expected_DIR ${CMAKE_CURRENT_SOURCE_DIR}/isolation2/expected7)
+list(APPEND regress_expected_DIR ${CMAKE_CURRENT_SOURCE_DIR}/regress/expected7)
+# PLPYTHON_LANG_STR will be replaced by Regress.cmake
+set(PLPYTHON_LANG_STR "plpython3u")
+set(POSTMASTER_START_CMD "pg_ctl -D $MASTER_DATA_DIRECTORY -w -o \"-c gp_role=dispatch\" start")
 
 set(exclude_fault_injector OFF)
 # GP7 release build doesn't support fault injector.
