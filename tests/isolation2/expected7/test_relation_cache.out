@@ -1,18 +1,18 @@
 CREATE DATABASE tempdb1;
-CREATE DATABASE
+CREATE
 CREATE DATABASE tempdb2;
-CREATE DATABASE
+CREATE
 
 -- perpare extension
 1:@db_name tempdb1: CREATE EXTENSION diskquota;
-CREATE EXTENSION
+CREATE
 1:@db_name tempdb1: SELECT diskquota.wait_for_worker_new_epoch();
  wait_for_worker_new_epoch 
 ---------------------------
  t                         
 (1 row)
 2:@db_name tempdb2: CREATE EXTENSION diskquota;
-CREATE EXTENSION
+CREATE
 2:@db_name tempdb2: SELECT diskquota.wait_for_worker_new_epoch();
  wait_for_worker_new_epoch 
 ---------------------------
@@ -23,9 +23,9 @@ CREATE EXTENSION
 1:@db_name tempdb1: BEGIN;
 BEGIN
 1:@db_name tempdb1: CREATE TABLE t(i int);
-CREATE TABLE
+CREATE
 1:@db_name tempdb1: INSERT INTO t select generate_series(1, 10000);
-INSERT 0 10000
+INSERT 10000
 
 -- query relation_cache in tempdb2
 2:@db_name tempdb2: SELECT count(*) from diskquota.show_relation_cache();
@@ -35,7 +35,7 @@ INSERT 0 10000
 (1 row)
 
 1:@db_name tempdb1: ABORT;
-ROLLBACK
+ABORT
 
 1:@db_name tempdb1: SELECT diskquota.pause();
  pause 
@@ -48,7 +48,7 @@ ROLLBACK
  t                         
 (1 row)
 1:@db_name tempdb1: DROP EXTENSION diskquota;
-DROP EXTENSION
+DROP
 2:@db_name tempdb2: SELECT diskquota.pause();
  pause 
 -------
@@ -60,11 +60,11 @@ DROP EXTENSION
  t                         
 (1 row)
 2:@db_name tempdb2: DROP EXTENSION diskquota;
-DROP EXTENSION
+DROP
 1q: ... <quitting>
 2q: ... <quitting>
 
 DROP DATABASE tempdb1;
-DROP DATABASE
+DROP
 DROP DATABASE tempdb2;
-DROP DATABASE
+DROP
